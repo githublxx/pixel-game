@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PIXEL QUEST · 像素冒险</title>
+<style>
+  /* ===== 像素字体 ===== */
+  @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap');
+
+  :root{
+    --c-bg:#1a1033;
+    --c-bg2:#2d1b54;
+    --c-pink:#ff4e8b;
+    --c-yellow:#ffd23f;
+    --c-cyan:#3ec6ff;
+    --c-green:#5af07a;
+    --c-purple:#9b5de5;
+    --c-red:#ff3b3b;
+    --c-ink:#0d0721;
+    --c-white:#fdfdf6;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;image-rendering:pixelated;}
+
+  html,body{
+    font-family:'VT323',monospace;
+    background:var(--c-bg);
+    color:var(--c-white);
+    overflow-x:hidden;
+  }
+
+  /* 像素网格星空背景 */
+  body::before{
+    content:"";
+    position:fixed;inset:0;
+    background:
+      radial-gradient(circle at 10% 20%, #ff4e8b22 0, transparent 40%),
+      radial-gradient(circle at 80% 30%, #3ec6ff22 0, transparent 45%),
+      radial-gradient(circle at 50% 80%, #ffd23f22 0, transparent 40%),
+      linear-gradient(180deg,#1a1033 0%, #2d1b54 60%, #1a1033 100%);
+    z-index:-2;
+  }
+  body::after{
+    content:"";
+    position:fixed;inset:0;
+    background-image:
+      linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
+    background-size:24px 24px;
+    z-index:-1;
+    pointer-events:none;
+  }
+
+  /* 飘动像素星星 */
+  .stars{position:fixed;inset:0;z-index:-1;pointer-events:none;}
+  .star{
+    position:absolute;width:4px;height:4px;background:#fff;
+    box-shadow:0 0 0 2px rgba(255,255,255,.2);
+    animation:twinkle 2s infinite steps(4);
+  }
+  @keyframes twinkle{0%,100%{opacity:1}50%{opacity:.2}}
+
+  /* ===== 顶部导航 ===== */
+  nav{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:18px 40px;
+    border-bottom:4px solid var(--c-ink);
+    background:#160b2e;
+    box-shadow:0 4px 0 #00000044;
+    position:sticky;top:0;z-index:50;
+  }
+  .logo{
+    font-family:'Press Start 2P',cursive;
+    font-size:20px;color:var(--c-yellow);
+    text-shadow:3px 3px 0 var(--c-pink), 6px 6px 0 var(--c-ink);
+  }
+  .nav-links{display:flex;gap:28px;list-style:none;}
+  .nav-links a{
+    font-family:'Press Start 2P',cursive;
+    font-size:12px;text-decoration:none;color:var(--c-white);
+    padding:10px 14px;border:3px solid transparent;
+    transition:.15s;
+  }
+  .nav-links a:hover{
+    border:3px solid var(--c-cyan);
+    color:var(--c-cyan);
+    background:#00000033;
+  }
+
+  /* ===== 英雄区 ===== */
+  .hero{
+    text-align:center;
+    padding:90px 20px 60px;
+    position:relative;
+  }
+  .hero h1{
+    font-family:'Press Start 2P',cursive;
+    font-size:clamp(28px,7vw,72px);
+    line-height:1.3;
+    color:var(--c-yellow);
+    text-shadow:
+      4px 4px 0 var(--c-pink),
+      8px 8px 0 var(--c-cyan),
+      12px 12px 0 var(--c-ink);
+    animation:floaty 3s ease-in-out infinite;
+  }
+  @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+
+  .hero .tagline{
+    font-size:28px;margin-top:30px;
+    color:var(--c-cyan);
+    letter-spacing:2px;
+  }
+  .hero .blinky{
+    color:var(--c-green);
+    animation:blink 1s steps(2) infinite;
+  }
+  @keyframes blink{50%{opacity:0}}
+
+  /* 漂浮像素角色 */
+  .mascot{
+    font-size:80px;
+    display:inline-block;
+    animation:bounce 1.2s steps(4) infinite;
+  }
+  @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-20px)}}
+
+  /* 像素按钮 */
+  .btn-row{margin-top:50px;display:flex;gap:20px;justify-content:center;flex-wrap:wrap;}
+  .pixel-btn{
+    font-family:'Press Start 2P',cursive;
+    font-size:14px;
+    color:var(--c-ink);
+    background:var(--c-yellow);
+    padding:18px 32px;
+    border:none;cursor:pointer;
+    box-shadow:
+      0 6px 0 #c79a00,
+      0 6px 0 6px var(--c-ink);
+    transition:.1s;
+    text-decoration:none;
+    display:inline-block;
+  }
+  .pixel-btn:hover{transform:translateY(4px);box-shadow:0 2px 0 #c79a00,0 2px 0 6px var(--c-ink);}
+  .pixel-btn.alt{background:var(--c-pink);color:#fff;box-shadow:0 6px 0 #b30047,0 6px 0 6px var(--c-ink);}
+  .pixel-btn.alt:hover{box-shadow:0 2px 0 #b30047,0 2px 0 6px var(--c-ink);}
+  .pixel-btn.ghost{background:transparent;color:var(--c-cyan);box-shadow:0 6px 0 #155f80,0 6px 0 6px var(--c-ink);}
+  .pixel-btn.ghost:hover{box-shadow:0 2px 0 #155f80,0 2px 0 6px var(--c-ink);}
+
+  /* ===== 通用区段 ===== */
+  section{padding:60px 40px;max-width:1200px;margin:0 auto;}
+  .section-title{
+    font-family:'Press Start 2P',cursive;
+    font-size:clamp(20px,3vw,32px);
+    text-align:center;
+    margin-bottom:50px;
+    color:var(--c-green);
+    text-shadow:3px 3px 0 var(--c-ink);
+  }
+  .section-title::before{content:"◆ ";color:var(--c-pink);}
+  .section-title::after{content:" ◆";color:var(--c-pink);}
+
+  /* ===== 角色卡片 ===== */
+  .cards{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+    gap:28px;
+  }
+  .card{
+    background:var(--c-bg2);
+    border:4px solid var(--c-ink);
+    padding:0 0 24px;
+    position:relative;
+    box-shadow:8px 8px 0 var(--c-ink);
+    transition:.15s;
+  }
+  .card:hover{transform:translate(-4px,-4px);box-shadow:12px 12px 0 var(--c-ink);}
+  .card .avatar{
+    height:140px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:72px;
+    border-bottom:4px solid var(--c-ink);
+  }
+  .card:nth-child(1) .avatar{background:linear-gradient(135deg,#ff4e8b,#ffd23f);}
+  .card:nth-child(2) .avatar{background:linear-gradient(135deg,#3ec6ff,#5af07a);}
+  .card:nth-child(3) .avatar{background:linear-gradient(135deg,#9b5de5,#ff4e8b);}
+  .card:nth-child(4) .avatar{background:linear-gradient(135deg,#ffd23f,#3ec6ff);}
+  .card h3{
+    font-family:'Press Start 2P',cursive;
+    font-size:14px;color:var(--c-yellow);
+    margin:20px 16px 12px;
+  }
+  .card p{font-size:20px;color:#cfc8ff;padding:0 16px;line-height:1.3;}
+  .stats{margin:16px;font-size:18px;}
+  .bar{
+    background:#00000055;height:14px;border:2px solid var(--c-ink);margin:6px 0;position:relative;
+  }
+  .bar i{
+    display:block;height:100%;
+    background:linear-gradient(90deg,var(--c-green),var(--c-yellow));
+  }
+  .bar.hp i{background:linear-gradient(90deg,var(--c-red),var(--c-pink));}
+  .bar.mp i{background:linear-gradient(90deg,var(--c-cyan),var(--c-purple));}
+
+  /* ===== 排行榜 ===== */
+  .leaderboard{
+    background:var(--c-bg2);
+    border:4px solid var(--c-ink);
+    box-shadow:8px 8px 0 var(--c-ink);
+    padding:30px;
+  }
+  .lb-row{
+    display:grid;
+    grid-template-columns:60px 1fr 100px 120px;
+    align-items:center;
+    padding:14px 16px;
+    font-size:24px;
+    border-bottom:2px dashed #ffffff22;
+  }
+  .lb-row:last-child{border-bottom:none;}
+  .lb-row .rank{
+    font-family:'Press Start 2P',cursive;
+    font-size:16px;
+    color:var(--c-yellow);
+  }
+  .lb-row.gold{background:#ffd23f22;}
+  .lb-row.gold .rank{color:var(--c-yellow);}
+  .lb-row.silver{background:#cccccc22;}
+  .lb-row.bronze{background:#cd7f3222;}
+  .lb-row .score{color:var(--c-green);font-weight:bold;}
+  .lb-row .badge{
+    font-family:'Press Start 2P',cursive;
+    font-size:10px;text-align:center;padding:6px;
+    background:var(--c-purple);color:#fff;
+  }
+
+  /* ===== 商店网格 ===== */
+  .shop{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+    gap:20px;
+  }
+  .item{
+    background:var(--c-bg2);
+    border:4px solid var(--c-ink);
+    padding:20px;text-align:center;
+    box-shadow:6px 6px 0 var(--c-ink);
+    cursor:pointer;transition:.15s;
+  }
+  .item:hover{transform:translateY(-6px);border-color:var(--c-yellow);}
+  .item .icon{font-size:56px;display:block;margin-bottom:12px;}
+  .item .name{font-family:'Press Start 2P',cursive;font-size:11px;color:var(--c-cyan);margin-bottom:10px;}
+  .item .price{font-size:22px;color:var(--c-yellow);}
+  .item .price::before{content:"$";}
+
+  /* ===== 地图区 ===== */
+  .map-wrap{
+    background:var(--c-bg2);
+    border:4px solid var(--c-ink);
+    box-shadow:8px 8px 0 var(--c-ink);
+    padding:24px;
+    overflow-x:auto;
+  }
+  .map{
+    display:grid;
+    grid-template-columns:repeat(16,32px);
+    grid-auto-rows:32px;
+    gap:2px;
+    width:max-content;margin:0 auto;
+  }
+  .tile{
+    width:32px;height:32px;display:flex;align-items:center;justify-content:center;
+    font-size:18px;
+  }
+  .tile.grass{background:#2ecc71;}
+  .tile.water{background:#3ec6ff;}
+  .tile.tree{background:#1e8449;}
+  .tile.rock{background:#7f8c8d;}
+  .tile.sand{background:#f4d35e;}
+  .tile.path{background:#cd853f;}
+  .tile.castle{background:#9b5de5;}
+
+  /* ===== Footer ===== */
+  footer{
+    text-align:center;
+    padding:50px 20px 30px;
+    border-top:4px solid var(--c-ink);
+    background:#160b2e;
+    margin-top:60px;
+  }
+  footer .press{font-family:'Press Start 2P',cursive;font-size:14px;color:var(--c-pink);margin-bottom:14px;}
+  footer .copy{font-size:20px;color:#8888aa;}
+
+  /* 响应式 */
+  @media (max-width:680px){
+    nav{flex-direction:column;gap:14px;padding:14px;}
+    .nav-links{gap:10px;flex-wrap:wrap;justify-content:center;}
+    .lb-row{grid-template-columns:40px 1fr 70px;font-size:18px;}
+    .lb-row .badge{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+
+<!-- 导航 -->
+<nav>
+  <div class="logo">▣ PIXEL&nbsp;QUEST</div>
+  <ul class="nav-links">
+    <li><a href="#heroes">HEROES</a></li>
+    <li><a href="#map">MAP</a></li>
+    <li><a href="#rank">RANK</a></li>
+    <li><a href="#shop">SHOP</a></li>
+  </ul>
+</nav>
+
+<!-- 英雄区 -->
+<header class="hero">
+  <div class="mascot">👾</div>
+  <h1>PIXEL&nbsp;QUEST</h1>
+  <p class="tagline">一场 8-bit 的奇幻冒险 <span class="blinky">▮</span></p>
+  <div class="btn-row">
+    <a class="pixel-btn" href="#heroes">▶ START GAME</a>
+    <a class="pixel-btn alt" href="#rank">★ 排行榜</a>
+    <a class="pixel-btn ghost" href="#map">地图</a>
+  </div>
+</header>
+
+<!-- 角色卡片 -->
+<section id="heroes">
+  <h2 class="section-title">SELECT YOUR HERO</h2>
+  <div class="cards">
+    <div class="card">
+      <div class="avatar">🛡️</div>
+      <h3>KNIGHT 艾伦</h3>
+      <p>身披金甲的王国守护者，挥剑可斩裂山岳。</p>
+      <div class="stats">
+        <div>HP</div><div class="bar hp"><i style="width:90%"></i></div>
+        <div>MP</div><div class="bar mp"><i style="width:40%"></i></div>
+        <div>ATK</div><div class="bar"><i style="width:80%"></i></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="avatar">🧙</div>
+      <h3>MAGE 莉莉娅</h3>
+      <p>掌控元素之力的法师，一颗火球融化一切。</p>
+      <div class="stats">
+        <div>HP</div><div class="bar hp"><i style="width:50%"></i></div>
+        <div>MP</div><div class="bar mp"><i style="width:95%"></i></div>
+        <div>ATK</div><div class="bar"><i style="width:70%"></i></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="avatar">🏹</div>
+      <h3>RANGER 凯尔</h3>
+      <p>森林中的疾风射手，百步穿杨，一击必杀。</p>
+      <div class="stats">
+        <div>HP</div><div class="bar hp"><i style="width:65%"></i></div>
+        <div>MP</div><div class="bar mp"><i style="width:55%"></i></div>
+        <div>ATK</div><div class="bar"><i style="width:85%"></i></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="avatar">🤖</div>
+      <h3>BOT-X 机械</h3>
+      <p>远古文明遗留的机械战士，能源无限。</p>
+      <div class="stats">
+        <div>HP</div><div class="bar hp"><i style="width:75%"></i></div>
+        <div>MP</div><div class="bar mp"><i style="width:60%"></i></div>
+        <div>ATK</div><div class="bar"><i style="width:90%"></i></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 像素地图 -->
+<section id="map">
+  <h2 class="section-title">WORLD MAP</h2>
+  <div class="map-wrap">
+    <div class="map" id="mapGrid"></div>
+  </div>
+</section>
+
+<!-- 排行榜 -->
+<section id="rank">
+  <h2 class="section-title">LEADERBOARD</h2>
+  <div class="leaderboard">
+    <div class="lb-row gold">
+      <div class="rank">#1</div>
+      <div>👑 DarkSlayer_99</div>
+      <div class="score">999,999</div>
+      <div class="badge">LEGEND</div>
+    </div>
+    <div class="lb-row silver">
+      <div class="rank">#2</div>
+      <div>🥈 Pixel_Wizard</div>
+      <div class="score">875,420</div>
+      <div class="badge">ELITE</div>
+    </div>
+    <div class="lb-row bronze">
+      <div class="rank">#3</div>
+      <div>🥉 NeoKnight</div>
+      <div class="score">760,100</div>
+      <div class="badge">ELITE</div>
+    </div>
+    <div class="lb-row">
+      <div class="rank">#4</div>
+      <div>⚔️ BlazeFury</div>
+      <div class="score">642,388</div>
+      <div class="badge">PRO</div>
+    </div>
+    <div class="lb-row">
+      <div class="rank">#5</div>
+      <div>🌙 MoonShadow</div>
+      <div class="score">588,200</div>
+      <div class="badge">PRO</div>
+    </div>
+    <div class="lb-row">
+      <div class="rank">#6</div>
+      <div>🍄 8bitMushroom</div>
+      <div class="score">521,070</div>
+      <div class="badge">RANKED</div>
+    </div>
+  </div>
+</section>
+
+<!-- 商店 -->
+<section id="shop">
+  <h2 class="section-title">ITEM SHOP</h2>
+  <div class="shop">
+    <div class="item"><span class="icon">⚔️</span><div class="name">DRAGON BLADE</div><div class="price">2,500</div></div>
+    <div class="item"><span class="icon">🛡️</span><div class="name">AEGIS SHIELD</div><div class="price">1,800</div></div>
+    <div class="item"><span class="icon">❤️</span><div class="name">HEART POTION</div><div class="price">120</div></div>
+    <div class="item"><span class="icon">🔷</span><div class="name">MANA CRYSTAL</div><div class="price">150</div></div>
+    <div class="item"><span class="icon">🗝️</span><div class="name">GOLDEN KEY</div><div class="price">999</div></div>
+    <div class="item"><span class="icon">⭐</span><div class="name">STAR AMULET</div><div class="price">3,200</div></div>
+    <div class="item"><span class="icon">💣</span><div class="name">BOMB x10</div><div class="price">500</div></div>
+    <div class="item"><span class="icon">🐉</span><div class="name">DRAGON EGG</div><div class="price">9,999</div></div>
+  </div>
+</section>
+
+<footer>
+  <div class="press">▼ GAME OVER ▼</div>
+  <div class="copy">© 2026 PIXEL QUEST · Press Start to Continue</div>
+</footer>
+
+<script>
+  // 生成飘动星星
+  const stars = document.getElementById('stars');
+  for(let i=0;i<40;i++){
+    const s=document.createElement('div');
+    s.className='star';
+    s.style.left=Math.random()*100+'%';
+    s.style.top=Math.random()*100+'%';
+    s.style.animationDelay=Math.random()*2+'s';
+    s.style.opacity=Math.random()*.8+.2;
+    stars.appendChild(s);
+  }
+
+  // 生成像素地图
+  const map=document.getElementById('mapGrid');
+  const W=16,H=10;
+  // 0 grass 1 water 2 tree 3 rock 4 sand 5 path 6 castle
+  const layout=[
+    [2,2,0,0,5,5,5,0,0,2,1,1,0,0,2,2],
+    [2,0,0,4,5,0,5,0,0,0,1,1,1,0,0,2],
+    [0,0,4,4,5,0,5,0,3,0,0,1,0,0,0,0],
+    [0,6,6,6,5,0,5,5,5,0,0,0,0,4,4,0],
+    [0,6,0,5,5,0,0,0,5,0,2,2,0,4,4,0],
+    [2,6,6,5,0,0,4,0,5,0,2,0,0,0,0,0],
+    [2,2,5,5,0,4,4,0,5,5,5,5,0,0,2,2],
+    [0,0,5,0,0,0,0,0,0,0,0,5,0,0,0,2],
+    [0,0,5,0,1,1,1,0,0,4,0,5,0,4,0,0],
+    [2,2,5,5,1,1,1,5,5,4,5,5,0,0,2,2],
+  ];
+  const icons={1:'💧',2:'🌲',3:'⛰️',5:'🟫',6:'🏰'};
+  for(let y=0;y<H;y++){
+    for(let x=0;x<W;x++){
+      const v=layout[y][x];
+      const cls=['grass','water','tree','rock','sand','path','castle'][v];
+      const t=document.createElement('div');
+      t.className='tile '+cls;
+      if(icons[v])t.textContent=icons[v];
+      map.appendChild(t);
+    }
+  }
+</script>
+</body>
+</html>
+
